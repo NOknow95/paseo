@@ -563,6 +563,11 @@ export function createDaemonCommandHandlers(): Record<string, DesktopCommandHand
         currentVersion,
         releaseChannel,
         intent,
+        // This fork never downloads an update on its own. A check only reports
+        // that a version is available; the download starts when the user acts on
+        // the prompt. Without this override the "automatic" mode would download
+        // in the background.
+        autoDownload: false,
       });
     },
     install_app_update: async (args) => {

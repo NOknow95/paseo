@@ -383,6 +383,8 @@ These paths skip the stages:
 
 The **Notify** update mode follows the same stages and prompts instead of downloading. **Off** makes no automatic requests.
 
+This fork never downloads an update on its own: the `check_app_update` handler in `daemon-manager.ts` passes `autoDownload: false`, so every check that finds a version prompts and waits for the user's install action. **Auto** and **Notify** therefore behave the same, and a prompt whose update is not downloaded yet reads "Update available" with a **Download & restart** action.
+
 `packages/desktop/src/features/app-update-rollout.ts` owns the curve. `app-update-pacing.ts` owns the check interval and the cooldown, and `app-update-service.ts` owns the staged update.
 
 ### How a release is published
