@@ -1671,6 +1671,11 @@ interface ExpandableBadgeProps {
   onOpenFile?: () => void;
   renderDetails?: () => ReactNode;
   isLoading?: boolean;
+  /**
+   * Keep the loading state but skip the label shimmer. Used for blocks whose
+   * summary already changes every frame, where the sweep reads as flicker.
+   */
+  disableShimmer?: boolean;
   isError?: boolean;
   isLastInSequence?: boolean;
   disableOuterSpacing?: boolean;
@@ -1705,6 +1710,7 @@ interface ExpandableBadgeLabelRowProps {
   secondaryLabel?: string;
   secondaryLabelStyle: StyleProp<TextStyle>;
   isLoading: boolean;
+  disableShimmer: boolean;
 }
 
 function ExpandableBadgeLabelRow({
@@ -1713,8 +1719,10 @@ function ExpandableBadgeLabelRow({
   secondaryLabel,
   secondaryLabelStyle,
   isLoading,
+  disableShimmer,
 }: ExpandableBadgeLabelRowProps) {
-  const measuring = useLabelMeasurements(isLoading);
+  const shimmering = isLoading && !disableShimmer;
+  const measuring = useLabelMeasurements(shimmering);
   return (
     <View style={expandableBadgeStylesheet.labelRow} onLayout={measuring.onRowLayout}>
       <Text style={labelStyle} numberOfLines={1} onLayout={measuring.onLabelLayout}>
@@ -1725,7 +1733,7 @@ function ExpandableBadgeLabelRow({
         secondaryLabelStyle={secondaryLabelStyle}
         onLayout={measuring.onSecondaryLayout}
       />
-      {isLoading ? (
+      {shimmering ? (
         <LabelShimmer
           label={label}
           secondaryLabel={secondaryLabel}
@@ -1842,6 +1850,7 @@ export const ExpandableBadge = memo(function ExpandableBadge({
   onOpenFile,
   renderDetails,
   isLoading = false,
+  disableShimmer = false,
   isError = false,
   isLastInSequence = false,
   disableOuterSpacing,
@@ -1986,6 +1995,7 @@ export const ExpandableBadge = memo(function ExpandableBadge({
             secondaryLabel={secondaryLabel}
             secondaryLabelStyle={secondaryLabelStyle}
             isLoading={isLoading}
+            disableShimmer={disableShimmer}
           />
         </Pressable>
         {onOpenFile && isHovered ? (
@@ -2022,6 +2032,7 @@ function areExpandableBadgePropsEqual(previous: ExpandableBadgeProps, next: Expa
   if (previous.isExpanded !== next.isExpanded) return false;
   if (previous.style !== next.style) return false;
   if (previous.isLoading !== next.isLoading) return false;
+  if (previous.disableShimmer !== next.disableShimmer) return false;
   if (previous.isError !== next.isError) return false;
   if (previous.isLastInSequence !== next.isLastInSequence) return false;
   if (previous.disableOuterSpacing !== next.disableOuterSpacing) return false;
@@ -2115,6 +2126,11 @@ export const ToolCall = memo(function ToolCall({
       }),
     [toolName, status, error, effectiveDetail, metadata, cwd, targetAgentTitle],
   );
+  // Skip the loading shimmer on a running thinking block. Its summary is the
+  // live tail of the streamed reasoning text, which updates on every reveal
+  // frame; the sweep highlight reads as constant flicker on top of that. Other
+  // tools keep the shimmer as their loading affordance.
+  const isThinking = presentation.displayName === "Thinking";
   const handleOpenFile = useMemo(() => {
     const openFilePath = presentation.openFilePath;
     if (!openFilePath || !onOpenFilePath) {
@@ -2214,6 +2230,7 @@ export const ToolCall = memo(function ToolCall({
       onOpenFile={handleOpenFile}
       renderDetails={presentation.canOpenDetails && shouldRenderInline ? renderDetails : undefined}
       isLoading={status === "running" || status === "executing"}
+      disableShimmer={isThinking}
       isError={status === "failed"}
       isLastInSequence={isLastInSequence}
       disableOuterSpacing={disableOuterSpacing}
