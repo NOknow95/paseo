@@ -1710,7 +1710,7 @@ interface ExpandableBadgeLabelRowProps {
   secondaryLabel?: string;
   secondaryLabelStyle: StyleProp<TextStyle>;
   isLoading: boolean;
-  disableShimmer: boolean;
+  disableShimmer?: boolean;
 }
 
 function ExpandableBadgeLabelRow({
@@ -1850,7 +1850,7 @@ export const ExpandableBadge = memo(function ExpandableBadge({
   onOpenFile,
   renderDetails,
   isLoading = false,
-  disableShimmer = false,
+  disableShimmer,
   isError = false,
   isLastInSequence = false,
   disableOuterSpacing,

@@ -235,6 +235,7 @@ describe("daemon-manager commands", () => {
         currentVersion: "1.2.3",
         releaseChannel: "beta",
         intent: "manual",
+        autoDownload: false,
       });
 
       await createDaemonCommandHandlers().check_app_update({ intent: "automatic" });
@@ -242,6 +243,7 @@ describe("daemon-manager commands", () => {
         currentVersion: "1.2.3",
         releaseChannel: "stable",
         intent: "automatic",
+        autoDownload: false,
       });
 
       await createDaemonCommandHandlers().install_app_update({});
